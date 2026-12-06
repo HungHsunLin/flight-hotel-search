@@ -116,6 +116,9 @@ def main():
         if dropped:
             detail = '、'.join(f'{k} {v}' for k, v in sorted(dropped.items(), key=lambda kv: -kv[1]))
             print(U['dropped_no_price'].format(n=sum(dropped.values()), detail=detail) + '\n')
+        if any(gfparse.is_blocked(g['title']) for g in res):
+            print(U['blocked'])
+            return 1
         print(U['no_route'])
         # 全空時最該看的就是 Google 把查詢解析成什麼——同一句查詢每家都一樣，取第一個非空的。
         title = next((g['title'] for g in res if g['title']), '')

@@ -125,6 +125,8 @@ LOCALES = {
                               '實測同一句查詢約 18% 機率回空，所以要重跑**同一句** 2-3 次'
                               '才能下結論——換一句「已知有效」的查詢分辨不出來。④見下一行)',
             'resolved_as': 'Google 認定的查詢：{title}',
+            'ssr_empty': '⛔ 航線有解析成功卻 0 筆：這條線的首屏 HTML 沒帶結果（地方機場常見，實測台北→小松）。重跑不會變，用瀏覽器開同一網址確認後再判斷（references/browser-scan.md）。',
+            'blocked': '⛔ 被 Google 限流（回傳的是 "Verifying..." 驗證頁），不代表沒航班或沒房。重跑同一句一樣會被擋：冷卻幾分鐘，或用瀏覽器開同一個查詢確認（references/browser-scan.md）。',
             'query_failed': '⚠️ {airline} 這筆查詢失敗（{error}）——這不是「沒航班」，是請求本身沒送成功。',
             'no_data_hotel': '(無資料 — 可能是 ①地名或日期有誤 ②被限流或間歇性回空 '
                              '③超出約 330 天的可訂範圍。重跑**同一句**查詢 2-3 次才能分辨②——'
@@ -230,6 +232,8 @@ LOCALES = {
                               'different "known-good" query cannot tell them apart. '
                               'For (4) see the next line.)',
             'resolved_as': 'What Google resolved the query to: {title}',
+            'ssr_empty': '⛔ Route resolved but 0 rows: the server-rendered page carried no results (common on regional airports). Rerunning will not change it - check the same URL in a browser before concluding (references/browser-scan.md).',
+            'blocked': '⛔ Rate-limited by Google (got the "Verifying..." page). This does not mean there are no flights or rooms. Rerunning the same query will be blocked too: cool down, or use a browser (see references/browser-scan.md).',
             'query_failed': 'WARNING: the query for {airline} failed ({error}). That is not "no flights" - the request itself never completed.',
             'no_data_hotel': '(no data - could be (1) a wrong place name or date, '
                              '(2) throttling or an intermittent empty response, or '
@@ -334,6 +338,8 @@ LOCALES = {
                               '2〜3回再実行してから判断してください——別の「有効と分かっている'
                               'クエリ」では切り分けられません。④は次の行を参照)',
             'resolved_as': 'Google が解釈したクエリ：{title}',
+            'ssr_empty': '⛔ 路線は解釈されたのに 0 件：初回 HTML に結果が含まれていない（地方空港で多い）。再実行では直らないので、ブラウザで同じ URL を確認してから判断（references/browser-scan.md）。',
+            'blocked': '⛔ Google のレート制限（"Verifying..." ページ）。「便なし／空室なし」ではない。同じクエリの再実行も弾かれるので、時間を置くかブラウザで確認（references/browser-scan.md）。',
             'query_failed': '⚠️ {airline} のクエリが失敗しました（{error}）——「便がない」のではなく、リクエスト自体が完了していません。',
             'no_data_hotel': '(データなし — ①地名や日付の誤り ②レート制限または間欠的な'
                              '空応答 ③約330日の予約可能範囲を超過、のいずれか。**同じクエリ**を'

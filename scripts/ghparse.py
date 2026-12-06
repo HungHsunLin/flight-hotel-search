@@ -153,5 +153,10 @@ if __name__ == '__main__':
     if '--expect-nights' in sys.argv:
         want = int(sys.argv[sys.argv.index('--expect-nights') + 1])
     sym = locales.symbol_for(os.environ.get('GFH_CURR'))
-    print(render(parse(sys.stdin.read(), lang), lang=lang, symbol=sym,
-                 expect_nights=want))
+    page = sys.stdin.read()
+    rows = parse(page, lang)
+    m = re.search(r'<title[^>]*>(.*?)</title>', page, re.S)
+    if not rows and m and any(k in m.group(1) for k in ('Verifying', 'unusual traffic')):
+        print(locales.resolve(lang)[1]['ui']['blocked'])
+        sys.exit(0)
+    print(render(rows, lang=lang, symbol=sym, expect_nights=want))

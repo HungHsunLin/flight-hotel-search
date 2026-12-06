@@ -22,6 +22,24 @@ Scripts live in `scripts/`; call them by absolute path. Per-language parsing rul
 in `scripts/locales.py`. Output is already sorted and formatted — relay it directly rather than
 rebuilding it into your own table.
 
+## Before you say "there is none"
+
+Most failures of this data source are silent: zero rows, a single sampled date, or one web search can
+all look like an answer. Do these three things before concluding anything:
+
+1. **When a script returns zero rows, open the same query in a browser** (`references/browser-scan.md`).
+   A `⛔` line means the request was rate-limited or the first screen carried no results, and rerunning
+   the same query will not change that. If the browser still shows nothing, say "Google shows nothing
+   for these dates and these airlines" and name the range.
+2. **When the user gives a range ("early April", "7-10 days"), scan every departure date** and list
+   which dates you covered. Regional airports (Komatsu, Toyama, Okayama, Takamatsu...) only fly on some
+   weekdays, so a single date is the easiest way to get it wrong - see "Regional routes fly only on some weekdays".
+3. **To decide whether a brand has a property in a city, read the brand's own property list**; search
+   summaries often miss new or small properties (they missed Onyado Nono Toyama and Fukui).
+
+When the user wants official prices only: for flights take the booking-page option carrying the
+"airline" badge; for hotels take the one labelled as the official site. Both are in `references/browser-scan.md`.
+
 ## Single query
 
 ```bash
@@ -249,6 +267,25 @@ times.
 This flake has a nastier consequence: **it manufactures false documentation.** The `China Airlines`
 claim corrected above got in exactly this way — someone tested once and hit the 18%. Any conclusion
 of the form "measured: X returns zero rows" **needs a sample size greater than one**.
+
+### Regional routes fly only on some weekdays, and one date reads as "no nonstop"
+
+Routes such as Taipei-Komatsu and Taipei-Toyama do not run daily. Measured 2026-12 for April 2027:
+
+| Route | Queried 4/6 (Tue) and 4/8 (Thu) | After scanning every day |
+|---|---|---|
+| Taipei-Toyama | zero nonstop rows | China Airlines 07:00 nonstop **Mondays only** (3/29, 4/5, 4/12) |
+| Taipei-Komatsu | EVA round trip NT$30,723 | EVA flies almost daily, but **NT$17,726 (4/12) to 30,723 (4/5)**, a 73% spread |
+
+**The curl scripts often miss these routes entirely**: Taipei-Komatsu on 2027-04-12 returned zero rows
+twice from curl (normal title, a 2 MB page with no fares), while the same URL in a browser showed an EVA
+nonstop at NT$17,726 - the results load after the page renders. The scripts now print `⛔` when a route
+resolves but returns zero rows. **Scan regional routes in a browser** (`references/browser-scan.md`)
+rather than starting with the scripts.
+
+So: scan regional airports day by day; pick return dates at departure + a multiple of 7 so the return
+lands on the same weekday, and tell the user what a weekday-only route means for trip length (Mondays
+only = 7 or 14 nights).
 
 ### A fifth kind of zero: the flights exist, the fares do not
 
@@ -530,6 +567,9 @@ is not in version control, so the published skill assumes no particular skill ec
 - **"date is in the past"** — the script blocks this and states the reason. Usually the user gave a
   month with no year, that month has already passed this year, and it was resolved to this year
   anyway. Re-run with next year.
+- **A `⛔` line (rate-limited by Google, or the route resolved but returned zero rows)** - rerunning
+  the same query will not change it. Open the same query in a browser (`references/browser-scan.md`);
+  the browser was not affected by the same wave of throttling in testing. Do not report "none" before that.
 - **"(no data)"** with no error message — **read the line under it first, "What Google resolved the
   query to:"**. That is the page title and it tells you what Google understood. A prefecture/state,
   or the generic home-page title, means the query never parsed — it is not "no flights". Then re-run
