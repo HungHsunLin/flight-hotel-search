@@ -22,6 +22,19 @@ def page_title(page):
     return html.unescape(m.group(1)).strip() if m else ''
 
 
+BLOCK_MARKERS = ('Verifying', 'unusual traffic', '異常流量', 'sorry/index')
+
+
+def is_blocked(page_or_title):
+    """Google 限流時回 200 + 一個驗證頁，title 是 "Verifying..."。
+
+    這跟「沒航班」在 0 筆這件事上完全同形，但成因與對策不同：限流時重跑同一句
+    一樣會擋，必須冷卻或改用瀏覽器。只印一般的「無資料」時，讀者會把它轉述成
+    「查不到」——實測同一時段小松、富山兩條線在瀏覽器上都有直飛。
+    """
+    return any(m in (page_or_title or '') for m in BLOCK_MARKERS)
+
+
 def parse(page, lang=None, dropped=None):
     """回傳 [{price, airline, dep, arr, dep_apt, arr_apt, stops, duration}]，依價格排序。
 
@@ -102,9 +115,16 @@ def render(rows, limit=12, lang=None, symbol=None, title='', dropped=None):
     if not rows:
         # 把 Google 自己的解析結果攤在失敗現場。原本只列三個可能原因，要讀者
         # 另外做實驗去分辨；title 一直帶著答案，只是沒人去看。
+        if is_blocked(title):
+            return warn + U['blocked']
         msg = U['no_data_flight']
         if title:
             msg += '\n' + U['resolved_as'].format(title=title)
+            # title 是一條正常航線、卻 0 筆：首屏 SSR 沒帶結果。2026-12 實測台北→小松
+            # 2027-04-12：curl 兩次都 0 筆（2MB 頁面、0 個票價），瀏覽器同一網址有
+            # 長榮直飛 NT$17,726。重跑沒用，這是系統性的，必須用瀏覽器驗證。
+            if ' | ' in title and not any(k in title for k in ('探索', 'Explore', '検索', '搜尋全球', '縣', 'Prefecture')):
+                msg += '\n' + U['ssr_empty']
         return warn + msg
 
     P = locales.dpad

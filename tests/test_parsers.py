@@ -498,3 +498,36 @@ class TestQueryResolution(unittest.TestCase):
                 self.assertIn(want, out)
                 # Then 而且那個被推翻的建議不能復活
                 self.assertNotIn(discredited, out)
+
+
+class TestZeroRowDiagnostics(unittest.TestCase):
+    """0 筆時要分得出「被限流」「航線解析成功但首屏沒結果」與一般無資料。"""
+
+    def testRenderWhenTitleIsVerifyingPageThenReportsRateLimit(self):
+        # Given 限流驗證頁的 title
+        for lang in ('zh-TW', 'en', 'ja'):
+            with self.subTest(lang=lang):
+                # When 沒有任何航班列
+                out = gfparse.render([], lang=lang, title='Verifying...')
+                # Then 印的是限流訊息，不是一般無資料
+                self.assertEqual(out, locales.get(lang)['ui']['blocked'])
+
+    def testRenderWhenRouteResolvedButEmptyThenWarnsFirstScreenHadNoResults(self):
+        # Given 一條解析成功的航線 title
+        title = '臺北到小松市 | Google 航班/機票'
+        # When 沒有任何航班列
+        out = gfparse.render([], lang='zh-TW', title=title)
+        # Then 除了一般無資料，還要提示首屏沒帶結果
+        self.assertIn(locales.get('zh-TW')['ui']['ssr_empty'], out)
+
+    def testRenderWhenTitleIsPrefectureThenDoesNotClaimFirstScreenWasEmpty(self):
+        # Given 被解析成行政區的 title（解析失敗，不是首屏問題）
+        title = '臺北到熊本縣 | 探索'
+        # When 沒有任何航班列
+        out = gfparse.render([], lang='zh-TW', title=title)
+        # Then 不應出現首屏沒結果的提示
+        self.assertNotIn(locales.get('zh-TW')['ui']['ssr_empty'], out)
+
+    def testIsBlockedWhenNormalRouteTitleThenFalse(self):
+        # Given / When / Then 正常航線 title 不算限流
+        self.assertFalse(gfparse.is_blocked('臺北到富山市 | Google 航班/機票'))
