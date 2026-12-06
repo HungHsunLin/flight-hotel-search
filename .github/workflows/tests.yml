@@ -25,7 +25,8 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { os: ubuntu-latest, python: '3.9' }
+          # ubuntu-latest (26.04) 沒有 Python 3.9 的預建版本，3.9 固定跑在 24.04。
+          - { os: ubuntu-24.04,  python: '3.9' }
           - { os: ubuntu-latest, python: '3.11' }
           - { os: ubuntu-latest, python: '3.13' }
           - { os: ubuntu-latest, python: '3.14' }
