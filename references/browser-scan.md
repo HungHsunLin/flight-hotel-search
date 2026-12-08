@@ -15,7 +15,12 @@
 用 `browser_batch` 把「navigate + javascript_exec」成對排進去，一次 7–10 個日期。
 回程日 = 出發日 + 晚數。**晚數取 7 的倍數**時去回程是同一個星期幾，對週班航線最穩。
 
-URL：`https://www.google.com/travel/flights?q=Flights%20from%20TPE%20to%20KMQ%20on%20<出發>%20through%20<回程>&curr=TWD&hl=zh-TW&gl=tw`
+URL：`https://www.google.com/travel/flights?q=Flights%20from%20臺北市%20to%20小松市%20on%20<出發>%20through%20<回程>&curr=TWD&hl=zh-TW&gl=tw`
+（中文要 URL encode）
+
+起降點用城市名（「臺北市」「仙台市」）。`TPE` 不含松山（見 SKILL.md〈單次查詢〉）；機場代碼也比較常
+整句解析失敗：實測 `TPE to SDJ` 有 4 個日期回首頁，其中一個重跑同一頁仍失敗，改成
+`臺北市 to 仙台市` 四個都查到。
 
 **不要在 q 裡加航空公司名或 nonstop**——實測 `on China Airlines nonstop`、`TPE TOY 長榮航空`
 這類常整句解析失敗回首頁。抓全部結果後在 JS 裡過濾。
@@ -36,8 +41,8 @@ const m={};
 ```
 
 **判讀規則**：
-- title 是「搜尋全球便宜航班…」首頁標題 → 這頁解析失敗，**重跑同一頁**，不是沒航班
-  （實測小松 4/1、4/3 第一次是這樣，重跑就有資料）
+- title 是「搜尋全球便宜航班…」首頁標題 → 這頁解析失敗，不是沒航班。用的是機場代碼就改城市名，
+  已經是城市名就重跑同一頁（實測小松 4/1、4/3 重跑就有資料）
 - 列表價是「來回總價 X 起」：去程直飛，回程可能是轉機、商務艙或別的班次湊出來的下限。
   要定案的日期走第 2 步確認
 
